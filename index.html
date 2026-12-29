@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cam Gibi Ses — Stüdyo Netleştirici</title>
+  <style>
+    /* =========================================
+       STÜDYO KOYU TEMA & TASARIM DEĞİŞKENLERİ
+       ========================================= */
+    :root {
+      --bg-deep: #090e1a;
+      --bg-card: #111827;
+      --bg-card-2: #182235;
+      --bg-input: #0c1322;
+      --border: #24324b;
+      --border-hi: #364b70;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --purple: #a78bfa;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --r-lg: 16px;
+      --r-md: 12px;
+      --r-sm: 8px;
+      --shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 85% 0%, rgba(34, 211, 238, 0.12) 0%, transparent 40%),
+                  radial-gradient(circle at 10% 20%, rgba(167, 139, 250, 0.12) 0%, transparent 45%),
+                  var(--bg-deep);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 14px 12px 52px;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* =========================================
+       BAŞLIK
+       ========================================= */
+    header {
+      text-align: center;
+      padding: 8px 4px 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: clamp(1.4rem, 4.4vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, #f8fafc 0%, var(--cyan) 50%, var(--purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* =========================================
+       KARTLAR
+       ========================================= */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #e2e8f0;
+    }
+
+    /* =========================================
+       DOSYA YÜKLEME
+       ========================================= */
+    .drop-zone {
+      border: 2px dashed var(--border-hi);
+      border-radius: var(--r-md);
+      padding: 24px 16px;
+      text-align: center;
+      background: rgba(12, 19, 34, 0.65);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.08);
+    }
+
+    .drop-icon {
+      width: 42px;
+      height: 42px;
+      color: var(--cyan);
+      margin: 0 auto 10px;
+    }
+
+    .drop-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .drop-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    #fileInput { display: none; }
+
+    .file-info {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 11px 13px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+    }
+
+    .file-info.visible { display: flex; }
+
+    .file-name {
+      font-weight: 700;
+      font-size: 13.5px;
+      word-break: break-all;
+    }
+
+    .file-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pill {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================
+       BUTONLAR
+       ========================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 16px;
+      border-radius: var(--r-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      user-select: none;
+      min-height: 46px;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(6, 182, 212, 0.3);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
+    }
+
+    .btn-ghost {
+      background: var(--bg-card-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--border-hi);
+      background: #202d46;
+    }
+
+    .btn-ab {
+      background: rgba(34, 211, 238, 0.14);
+      border: 1.5px solid rgba(34, 211, 238, 0.55);
+      color: var(--cyan);
+    }
+
+    .btn-ab.original {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fbbf24;
+    }
+
+    /* =========================================
+       ÇALIŞMA ALANI
+       ========================================= */
+    .workspace {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .workspace.visible { display: flex; }
+
+    /* =========================================
+       DALGA FORMU & SPEKTRUM
+       ========================================= */
+    .wf-wrap {
+      position: relative;
+      width: 100%;
+      height: 114px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    #wfCanvas, #specCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .time-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mode-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+      letter-spacing: 0.3px;
+    }
+
+    .mode-pill.original {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+    }
+
+    .transport {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .transport-row-2 {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .transport-row-2 .btn { flex: 1; }
+
+    .spec-wrap {
+      margin-top: 12px;
+      height: 52px;
+      background: rgba(9, 14, 26, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      overflow: hidden;
+    }
+
+    /* =========================================
+       HAZIR PROFİLLER
+       ========================================= */
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 9px;
+    }
+
+    .preset-btn {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: var(--r-md);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .preset-btn small {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .preset-btn:hover {
+      border-color: var(--cyan);
+      background: #1d2b45;
+    }
+
+    .preset-btn.active {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(167, 139, 250, 0.18));
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.35);
+    }
+
+    /* =========================================
+       SPEKTRAL TEMİZLİK & İNCE AYARLAR
+       ========================================= */
+    .denoise-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .denoise-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .denoise-actions .btn { flex: 1 1 180px; }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 12px;
+    }
+
+    .controls-grid.collapsed { display: none; }
+
+    .ctrl {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ctrl-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .ctrl-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.12);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .ctrl-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: -4px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      background: #24324b;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      border: 2px solid #fff;
+      cursor: pointer;
+    }
+
+    select {
+      width: 100%;
+      background: var(--bg-card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .toggle-btn {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .toggle-btn:hover { color: var(--text); border-color: var(--border-hi); }
+
+    /* =========================================
+       İLERLEME & DURUM KUTULARI
+       ========================================= */
+    .progress-wrap {
+      display: none;
+      width: 100%;
+      height: 9px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-wrap.visible { display: block; }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald), var(--purple));
+      transition: width 0.15s ease;
+    }
+
+    .status {
+      display: none;
+      padding: 11px 13px;
+      border-radius: var(--r-md);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+    }
+
+    .status.visible { display: block; }
+    .status.info { border-color: rgba(34, 211, 238, 0.4); background: rgba(34, 211, 238, 0.09); color: #67e8f9; }
+    .status.success { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.1); color: #6ee7b7; }
+    .status.error { border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.1); color: #fca5a5; }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    @media (max-width: 520px) {
+      .card { padding: 14px; }
+      .presets { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ÜST BAŞLIK -->
+    <header>
+      <div class="badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        %100 Çevrimdışı • Saf DSP &amp; FFT Motoru
+      </div>
+      <h1>Cam Gibi Ses — Stüdyo Netleştirici</h1>
+      <p class="subtitle">Spektral dip ses temizliği, harmonik exciter ve stüdyo mastering ile kristal berraklık.</p>
+    </header>
+
+    <!-- 1. DOSYA YÜKLEME -->
+    <section class="card">
+      <div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-label="Ses veya müzik dosyası seçin">
+        <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+        <div class="drop-title">Müzik veya Ses Dosyasını Buraya Bırakın</div>
+        <div class="drop-sub">MP3, WAV, M4A, OGG, FLAC, MP4/WebM • Dosyanız cihazdan dışarı çıkmaz</div>
+        <button type="button" id="selectBtn" class="btn btn-cyan">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          Dosya Seç
+        </button>
+        <input type="file" id="fileInput" accept="audio/*,video/mp4,video/webm">
+      </div>
+
+      <div id="fileInfo" class="file-info">
+        <div id="fileName" class="file-name"></div>
+        <div id="fileMeta" class="file-meta"></div>
+      </div>
+      <div id="globalStatus" class="status" style="margin-top:12px;"></div>
+    </section>
+
+    <!-- ÇALIŞMA ALANI -->
+    <div id="workspace" class="workspace">
+
+      <!-- 2. DALGA FORMU, SPEKTRUM & A/B OYNATICI -->
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+            Canlı Önizleme &amp; A/B Karşılaştırma
+          </div>
+          <span id="modePill" class="mode-pill">CAM GİBİ (İŞLENMİŞ)</span>
+        </div>
+
+        <div id="wfWrap" class="wf-wrap" title="İstediğiniz saniyeye atlamak için tıklayın veya dokunun">
+          <canvas id="wfCanvas"></canvas>
+        </div>
+
+        <div class="time-bar">
+          <span id="curTime">00:00</span>
+          <span style="font-size:11.5px;">Atlamak için dalga formuna dokunun</span>
+          <span id="totTime">00:00</span>
+        </div>
+
+        <div class="transport">
+          <button type="button" id="back5Btn" class="btn btn-ghost" title="5 saniye geri">-5 sn</button>
+          <button type="button" id="playBtn" class="btn btn-cyan">
+            <svg id="icoPlay" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+            <svg id="icoPause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+            <span id="playTxt">Oynat</span>
+          </button>
+          <button type="button" id="fwd5Btn" class="btn btn-ghost" title="5 saniye ileri">+5 sn</button>
+        </div>
+
+        <div class="transport-row-2">
+          <button type="button" id="abBtn" class="btn btn-ab">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+            <span id="abTxt">A/B: CAM GİBİ (İŞLENMİŞ)</span>
+          </button>
+        </div>
+
+        <div class="spec-wrap">
+          <canvas id="specCanvas"></canvas>
+        </div>
+      </section>
+
+      <!-- 3. TEK TIKLA HAZIR PROFİLLER -->
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            Tek Tıkla Stüdyo Profilleri
+          </div>
+        </div>
+        <div class="presets" id="presetGrid">
+          <button type="button" class="preset-btn active" data-preset="camGibi">
+            <span>💎 Cam Gibi (Müzik)</span>
+            <small>Dengeli parlaklık &amp; exciter</small>
+          </button>
+          <button type="button" class="preset-btn" data-preset="vokal">
+            <span>🎤 Cam Gibi Vokal</span>
+            <small>50 Hz kesim &amp; net konuşma</small>
+          </button>
+          <button type="button" class="preset-btn" data-preset="kurtar">
+            <span>🛠️ Eski / Boğuk Kurtar</span>
+            <small>Güçlü De-Mud &amp; tiz canlandırma</small>
+          </button>
+          <button type="button" class="preset-btn" data-preset="akustik">
+            <span>🎸 Akustik &amp; Enstrüman</span>
+            <small>Geniş stereo &amp; doğal hava</small>
+          </button>
+          <button type="button" class="preset-btn" data-preset="orijinal">
+            <span>↺ Orijinal (Ham)</span>
+            <small>Tüm filtreleri sıfırlar</small>
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. GERÇEK SPEKTRAL DİP SES TEMİZLEYİCİ (FFT) -->
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M2 12h2l3-7 4 14 4-10 3 3h4"></path></svg>
+            Spektral Dip Ses Temizleyici (Radix-2 FFT)
+          </div>
+          <span id="denoiseBadge" class="pill" style="color:#94a3b8;">Uygulanmadı</span>
+        </div>
+
+        <div class="denoise-box">
+          <div class="ctrl">
+            <div class="ctrl-top">
+              <span>Spektral Temizlik Şiddeti</span>
+              <span id="valDenoise" class="ctrl-val">%55</span>
+            </div>
+            <div class="ctrl-desc">En sessiz çerçevelerden dip ses/tıslama profili çıkarır (Spectral Floor ile metalik bozulmayı önler).</div>
+            <input type="range" id="slDenoise" min="0" max="100" step="5" value="55">
+          </div>
+
+          <div class="denoise-actions">
+            <button type="button" id="runDenoiseBtn" class="btn btn-purple">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"></path></svg>
+              Spektral Dip Ses Temizle
+            </button>
+            <button type="button" id="undoDenoiseBtn" class="btn btn-ghost" disabled>
+              Temizliği Geri Al
+            </button>
+          </div>
+
+          <div id="denoiseProgWrap" class="progress-wrap">
+            <div id="denoiseProgFill" class="progress-fill"></div>
+          </div>
+          <div id="denoiseStatus" class="status"></div>
+        </div>
+      </section>
+
+      <!-- 5. GELİŞMİŞ STÜDYO İNCE AYARLARI -->
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+            Gelişmiş Stüdyo İnce Ayarları (Canlı)
+          </div>
+          <button type="button" id="toggleAdvBtn" class="toggle-btn">Gizle</button>
+        </div>
+
+        <div id="advGrid" class="controls-grid">
+          <!-- 1. Alt Dip & 50 Hz Uğultu -->
+          <div class="ctrl">
+            <div class="ctrl-top">
+              <span>Alt Dip Kesici (High-Pass)</span>
+              <span id="valHp" class="ctrl-val">45 Hz</span>
+            </div>
+            <div class="ctrl-desc">Mikrofon patlaması ve dip uğultuyu temizler</div>
+            <input type="range" id="slHp" min="30" max="120" step="5" value="45">
+            <label class="check-row" style="margin-top:4px;">
+              <input type="checkbox" id="chkHum">
+              <span>50 Hz &amp; 100 Hz Şebeke Uğultusu Kes</span>
+            </label>
+          </div>
+
+          <!-- 2. Boğukluk Temizleyici (De-Mud) -->
+          <div class="ctrl">
+            <div class="ctrl-top">
+              <span>Boğukluk Temizleyici (260 Hz)</span>
+              <span id="valMud" class="ctrl-val">-3.5 dB</span>
+            </div>
+            <div class="ctrl-desc">Kutu ve çamurlu tınıyı anında ortadan kaldırır</div>
+            <input type="range" id="slMud" min="-10" max="0" step="0.5" value="-3.5">
+          </div>
+
+          <!-- 3. Vokal & Detay Netliği (Presence) -->
+          <div class="ctrl">
+            <div class="ctrl-top">
+              <span>Vokal &amp; Detay Netliği (3.2 kHz)</span>
+              <span id="valPres" class="ctrl-val">+3.5 dB</span>
+            </div>
+            <div class="ctrl-desc">Sözleri ve enstrüman ataklarını öne çıkarır</div>
+            <input type="range" id="slPres" min="0" max="9" step="0.5" value="3.5">
+          </div>
+
+          <!-- 4. Harmonik Exciter (Cam Gibi Parlaklık) -->
+          <div class="ctrl">
+            <div class="ctrl-top">
+              <span>Harmonik Exciter (Parlaklık)</span>
+              <span id="valExc" class="ctrl-val">%35</span>
+            </div>
+            <div class="ctrl-desc">Mat MP3'lerde kaybolan tiz harmonikleri yeniden üretir</div>
+            <input type="range" id="slExc" min="0" max="100" step="5" value="35">
+          </div>
+
+          <!-- 5. Kristal Hava (Air 11.5 kHz) -->
+          <div class="ctrl">
+            <div class="ctrl-top">
+              <span>Kristal Hava (Air 11.5 kHz)</span>
+              <span id="valAir" class="ctrl-val">+3.5 dB</span>
+            </div>
+            <div class="ctrl-desc">Üst frekanslara açık ve ferah stüdyo parlaklığı verir</div>
+            <input type="range" id="slAir" min="0" max="8" step="0.5" value="3.5">
+          </div>
+
+          <!-- 6. Sibilans Törpüleyici (De-Ess 7.2 kHz) -->
+          <div class="ctrl">
+            <div class="ctrl-top">
+              <span>Sibilans Törpüleyici (7.2 kHz)</span>
+              <span id="valDeess" class="ctrl-val">-1.5 dB</span>
+            </div>
+            <div class="ctrl-desc">Kulak tırmalayan sert 's / ş / t' seslerini yumuşatır</div>
+            <input type="range" id="slDeess" min="-6" max="0" step="0.5" value="-1.5">
+          </div>
+
+          <!-- 7. Mid/Side Stereo Netlik & Vokal Odağı -->
+          <div class="ctrl">
+            <div class="ctrl-top">
+              <span>Mid/Side Stereo &amp; Vokal Odağı</span>
+              <span id="valMs" class="ctrl-val">%0 (Doğal)</span>
+            </div>
+            <div class="ctrl-desc">Eksi: Geniş sahne • Artı: Merkezdeki vokali öne alır</div>
+            <input type="range" id="slMs" min="-50" max="100" step="5" value="0">
+          </div>
+
+          <!-- 8. Stüdyo Dengeleyici & Limiter -->
+          <div class="ctrl">
+            <div class="ctrl-top">
+              <span>Stüdyo Dengeleyici &amp; Limiter</span>
+            </div>
+            <div class="ctrl-desc">Otomatik seviye telafili şeffaf dinamik dengeleme</div>
+            <select id="selComp">
+              <option value="off">Kapalı</option>
+              <option value="light">Hafif (Doğal)</option>
+              <option value="medium" selected>Orta (Mastering)</option>
+              <option value="strong">Güçlü (Yayın / Konuşma)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. DIŞA AKTARMA (16-BIT & 24-BIT WAV) -->
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Dışa Aktar (-0.5 dB True Peak Normalleştirme)
+          </div>
+        </div>
+
+        <div class="export-grid">
+          <button type="button" id="exp16Btn" class="btn btn-emerald">
+            Cam Gibi WAV İndir (16-bit)
+          </button>
+          <button type="button" id="exp24Btn" class="btn btn-cyan">
+            Stüdyo WAV İndir (24-bit)
+          </button>
+        </div>
+
+        <div id="expProgWrap" class="progress-wrap" style="margin-top:12px;">
+          <div id="expProgFill" class="progress-fill"></div>
+        </div>
+        <div id="expStatus" class="status" style="margin-top:10px;"></div>
+      </section>
+
+    </div>
+
+    <footer>
+      Tamamen tarayıcınızda Web Audio API &amp; Saf JS FFT ile çalışır • Sıfır veri aktarımı.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================
+         DOM REFERANSLARI
+         ========================================= */
+      const $ = (id) => document.getElementById(id);
+      const dropZone = $('dropZone');
+      const selectBtn = $('selectBtn');
+      const fileInput = $('fileInput');
+      const fileInfo = $('fileInfo');
+      const fileNameEl = $('fileName');
+      const fileMetaEl = $('fileMeta');
+      const globalStatus = $('globalStatus');
+      const workspace = $('workspace');
+
+      const wfWrap = $('wfWrap');
+      const wfCanvas = $('wfCanvas');
+      const wfCtx = wfCanvas.getContext('2d');
+      const specCanvas = $('specCanvas');
+      const specCtx = specCanvas.getContext('2d');
+
+      const curTimeEl = $('curTime');
+      const totTimeEl = $('totTime');
+      const modePill = $('modePill');
+      const playBtn = $('playBtn');
+      const icoPlay = $('icoPlay');
+      const icoPause = $('icoPause');
+      const playTxt = $('playTxt');
+      const back5Btn = $('back5Btn');
+      const fwd5Btn = $('fwd5Btn');
+      const abBtn = $('abBtn');
+      const abTxt = $('abTxt');
+
+      const presetGrid = $('presetGrid');
+      const slDenoise = $('slDenoise');
+      const valDenoise = $('valDenoise');
+      const runDenoiseBtn = $('runDenoiseBtn');
+      const undoDenoiseBtn = $('undoDenoiseBtn');
+      const denoiseBadge = $('denoiseBadge');
+      const denoiseProgWrap = $('denoiseProgWrap');
+      const denoiseProgFill = $('denoiseProgFill');
+      const denoiseStatus = $('denoiseStatus');
+
+      const toggleAdvBtn = $('toggleAdvBtn');
+      const advGrid = $('advGrid');
+
+      const slHp = $('slHp'), valHp = $('valHp');
+      const chkHum = $('chkHum');
+      const slMud = $('slMud'), valMud = $('valMud');
+      const slPres = $('slPres'), valPres = $('valPres');
+      const slExc = $('slExc'), valExc = $('valExc');
+      const slAir = $('slAir'), valAir = $('valAir');
+      const slDeess = $('slDeess'), valDeess = $('valDeess');
+      const slMs = $('slMs'), valMs = $('valMs');
+      const selComp = $('selComp');
+
+      const exp16Btn = $('exp16Btn');
+      const exp24Btn = $('exp24Btn');
+      const expProgWrap = $('expProgWrap');
+      const expProgFill = $('expProgFill');
+      const expStatus = $('expStatus');
+
+      /* =========================================
+         UYGULAMA DURUMU (STATE)
+         ========================================= */
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      let audioCtx = null;
+      let originalBuffer = null;
+      let denoisedBuffer = null; // Spektral temizlik uygulandıysa dolu
+      let baseFileName = 'ses_kaydi';
+      let lastBlobUrl = null;
+
+      let isPlaying = false;
+      let isOriginalAB = false;
+      let offsetSec = 0;
+      let startCtxTime = 0;
+      let srcDry = null;
+      let srcWet = null;
+      let rafId = null;
+      let live = null;
+      let wfPeaks = [];
+
+      // Varsayılan aktif profil: Cam Gibi (Müzik)
+      const params = {
+        hpFreq: 45,
+        humNotch: false,
+        mudGain: -3.5,
+        presGain: 3.5,
+        exciterPct: 35,
+        airGain: 3.5,
+        deessGain: -1.5,
+        msBalance: 0,      // -50..+100
+        compMode: 'medium' // off | light | medium | strong
+      };
+
+      const PRESETS = {
+        camGibi: {
+          hpFreq: 45, humNotch: false, mudGain: -3.5, presGain: 3.5,
+          exciterPct: 35, airGain: 3.5, deessGain: -1.5, msBalance: 0, compMode: 'medium'
+        },
+        vokal: {
+          hpFreq: 85, humNotch: true, mudGain: -5.0, presGain: 5.5,
+          exciterPct: 25, airGain: 2.5, deessGain: -2.5, msBalance: 45, compMode: 'strong'
+        },
+        kurtar: {
+          hpFreq: 75, humNotch: true, mudGain: -6.5, presGain: 6.0,
+          exciterPct: 65, airGain: 5.5, deessGain: -2.0, msBalance: 15, compMode: 'medium'
+        },
+        akustik: {
+          hpFreq: 35, humNotch: false, mudGain: -2.0, presGain: 2.5,
+          exciterPct: 30, airGain: 4.0, deessGain: -1.0, msBalance: -30, compMode: 'light'
+        },
+        orijinal: {
+          hpFreq: 30, humNotch: false, mudGain: 0, presGain: 0,
+          exciterPct: 0, airGain: 0, deessGain: 0, msBalance: 0, compMode: 'off'
+        }
+      };
+
+      /* =========================================
+         YARDIMCI FONKSİYONLAR
+         ========================================= */
+      function fmtTime(sec) {
+        if (!isFinite(sec) || sec < 0) sec = 0;
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function showStatus(el, msg, type = 'info') {
+        el.textContent = msg;
+        el.className = 'status visible ' + type;
+      }
+
+      function hideStatus(el) {
+        el.className = 'status';
+      }
+
+      async function ensureAudioCtx() {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') {
+          try { await audioCtx.resume(); } catch (_) {}
+        }
+      }
+
+      /* =========================================
+         SAF JS RADIX-2 FFT & SPEKTRAL TEMİZLEYİCİ
+         ========================================= */
+      const FFT_SIZE = 1024;
+      const HOP_SIZE = 512; // %50 örtüşme (sqrt-Hann ile tam birlik yeniden kurulum)
+
+      // Önceden hesaplanmış sqrt-Hann penceresi ve bit-ters çevirme tablosu
+      const SQRT_HANN = new Float32Array(FFT_SIZE);
+      const BIT_REV = new Uint16Array(FFT_SIZE);
+      (function initFftTables() {
+        const bits = Math.log2(FFT_SIZE);
+        for (let i = 0; i < FFT_SIZE; i++) {
+          const h = 0.5 * (1 - Math.cos((2 * Math.PI * i) / FFT_SIZE));
+          SQRT_HANN[i] = Math.sqrt(h);
+          let r = 0, x = i;
+          for (let b = 0; b < bits; b++) { r = (r << 1) | (x & 1); x >>= 1; }
+          BIT_REV[i] = r;
+        }
+      })();
+
+      function fftRadix2(re, im, inverse) {
+        const n = FFT_SIZE;
+        for (let i = 0; i < n; i++) {
+          const j = BIT_REV[i];
+          if (j > i) {
+            let t = re[i]; re[i] = re[j]; re[j] = t;
+            t = im[i]; im[i] = im[j]; im[j] = t;
+          }
+        }
+        const sign = inverse ? 1 : -1;
+        for (let len = 2; len <= n; len <<= 1) {
+          const half = len >> 1;
+          const ang = (sign * 2 * Math.PI) / len;
+          const wStepRe = Math.cos(ang);
+          const wStepIm = Math.sin(ang);
+          for (let i = 0; i < n; i += len) {
+            let wRe = 1, wIm = 0;
+            for (let j = 0; j < half; j++) {
+              const uRe = re[i + j], uIm = im[i + j];
+              const vRe = re[i + j + half] * wRe - im[i + j + half] * wIm;
+              const vIm = re[i + j + half] * wIm + im[i + j + half] * wRe;
+              re[i + j] = uRe + vRe;
+              im[i + j] = uIm + vIm;
+              re[i + j + half] = uRe - vRe;
+              im[i + j + half] = uIm - vIm;
+              const nwRe = wRe * wStepRe - wIm * wStepIm;
+              wIm = wRe * wStepIm + wIm * wStepRe;
+              wRe = nwRe;
+            }
+          }
+        }
+        if (inverse) {
+          const invN = 1 / n;
+          for (let i = 0; i < n; i++) { re[i] *= invN; im[i] *= invN; }
+        }
+      }
+
+      /**
+       * Parçalı (chunked async) spektral gürültü temizleme.
+       * En sessiz çerçevelerden gürültü profili tahmin eder ve
+       * Spectral Floor korumalı yumuşak spektral çıkarma uygular.
+       */
+      async function runSpectralDenoise() {
+        if (!originalBuffer) return;
+        const pct = parseInt(slDenoise.value, 10);
+        if (pct === 0) {
+          denoisedBuffer = null;
+          denoiseBadge.textContent = 'Uygulanmadı';
+          denoiseBadge.style.color = '#94a3b8';
+          undoDenoiseBtn.disabled = true;
+          showStatus(denoiseStatus, 'Şiddet %0 olduğu için spektral temizlik kapatıldı.', 'info');
+          if (isPlaying) startPlayback(getCurrentTime());
+          return;
+        }
+
+        const wasPlaying = isPlaying;
+        const curPos = getCurrentTime();
+        if (wasPlaying) stopPlayback(false);
+
+        runDenoiseBtn.disabled = true;
+        undoDenoiseBtn.disabled = true;
+        denoiseProgWrap.classList.add('visible');
+        denoiseProgFill.style.width = '4%';
+        showStatus(denoiseStatus, 'Gürültü profili analiz ediliyor...', 'info');
+        await new Promise(r => setTimeout(r, 20));
+
+        try {
+          const numCh = originalBuffer.numberOfChannels;
+          const len = originalBuffer.length;
+          const sr = originalBuffer.sampleRate;
+          const outBuf = audioCtx.createBuffer(numCh, len, sr);
+
+          const strength = pct / 100;
+          const alpha = strength * 1.75; // Aşırı çıkarma katsayısı (yumuşak)
+          const floor = 0.08 + (1 - strength) * 0.06; // Spectral floor (robotik sesi önler)
+          const numFrames = Math.max(1, Math.floor((len - FFT_SIZE) / HOP_SIZE) + 1);
+          const halfBins = (FFT_SIZE >> 1) + 1;
+
+          const re = new Float32Array(FFT_SIZE);
+          const im = new Float32Array(FFT_SIZE);
+
+          for (let ch = 0; ch < numCh; ch++) {
+            const input = originalBuffer.getChannelData(ch);
+            const output = outBuf.getChannelData(ch);
+
+            // 1. Aşama: Çerçeve enerjilerini ölç ve en sessiz %8'lik dilimi bul
+            const energies = [];
+            for (let f = 0; f < numFrames; f++) {
+              const pos = f * HOP_SIZE;
+              let e = 0;
+              for (let i = 0; i < FFT_SIZE; i += 4) {
+                const s = input[pos + i] || 0;
+                e += s * s;
+              }
+              if (e > 1e-10) energies.push({ f, e });
+            }
+            energies.sort((a, b) => a.e - b.e);
+            const quietCount = Math.max(3, Math.min(40, Math.floor(energies.length * 0.08)));
+
+            // 2. Aşama: Sessiz çerçevelerden ortalama gürültü spektrumu çıkar
+            const noiseMag = new Float32Array(halfBins);
+            if (energies.length > 0) {
+              for (let q = 0; q < quietCount; q++) {
+                const pos = energies[q].f * HOP_SIZE;
+                for (let i = 0; i < FFT_SIZE; i++) {
+                  re[i] = (input[pos + i] || 0) * SQRT_HANN[i];
+                  im[i] = 0;
+                }
+                fftRadix2(re, im, false);
+                for (let k = 0; k < halfBins; k++) {
+                  noiseMag[k] += Math.hypot(re[k], im[k]);
+                }
+              }
+              for (let k = 0; k < halfBins; k++) noiseMag[k] /= quietCount;
+            }
+
+            // 3. Aşama: Overlap-Add Spektral Çıkarma (parçalı async)
+            const chunkFrames = 96;
+            for (let f = 0; f < numFrames; f++) {
+              const pos = f * HOP_SIZE;
+              for (let i = 0; i < FFT_SIZE; i++) {
+                re[i] = (input[pos + i] || 0) * SQRT_HANN[i];
+                im[i] = 0;
+              }
+              fftRadix2(re, im, false);
+
+              for (let k = 0; k < halfBins; k++) {
+                const mag = Math.hypot(re[k], im[k]);
+                if (mag > 1e-9) {
+                  const cleanMag = Math.max(mag - alpha * noiseMag[k], floor * mag);
+                  const gain = cleanMag / mag;
+                  re[k] *= gain;
+                  im[k] *= gain;
+                  if (k > 0 && k < FFT_SIZE >> 1) {
+                    const sym = FFT_SIZE - k;
+                    re[sym] *= gain;
+                    im[sym] *= gain;
+                  }
+                }
+              }
+
+              fftRadix2(re, im, true);
+              for (let i = 0; i < FFT_SIZE; i++) {
+                const idx = pos + i;
+                if (idx < len) output[idx] += re[i] * SQRT_HANN[i];
+              }
+
+              if (f % chunkFrames === 0) {
+                const p = ((ch + f / numFrames) / numCh) * 100;
+                denoiseProgFill.style.width = Math.max(6, Math.round(p)) + '%';
+                showStatus(denoiseStatus, `Spektral dip ses temizleniyor... %${Math.round(p)}`, 'info');
+                await new Promise(r => setTimeout(r, 0));
+              }
+            }
+          }
+
+          denoisedBuffer = outBuf;
+          denoiseProgFill.style.width = '100%';
+          denoiseBadge.textContent = `Aktif (%${pct})`;
+          denoiseBadge.style.color = '#10b981';
+          undoDenoiseBtn.disabled = false;
+          showStatus(denoiseStatus, `Spektral dip ses temizliği (%${pct}) tamamlandı! Canlı önizlemede hemen dinleyebilirsiniz.`, 'success');
+
+          if (wasPlaying) startPlayback(curPos);
+        } catch (err) {
+          console.error(err);
+          showStatus(denoiseStatus, 'Spektral temizleme sırasında hata oluştu.', 'error');
+        } finally {
+          runDenoiseBtn.disabled = false;
+          setTimeout(() => {
+            denoiseProgWrap.classList.remove('visible');
+            denoiseProgFill.style.width = '0%';
+          }, 1200);
+        }
+      }
+
+      /* =========================================
+         STÜDYO DSP ZİNCİRİ (CANLI & OFFLINE AYNI)
+         ========================================= */
+      // Harmonik Exciter için asimetrik 2. ve 3. harmonik üreten WaveShaper eğrisi
+      function makeExciterCurve() {
+        const n = 2048;
+        const curve = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          const x = (i * 2) / n - 1;
+          // Hafif asimetri (2. harmonik sıcaklığı) + yumuşak tanh (3. harmonik parlaklığı)
+          curve[i] = Math.tanh(x * 2.8 + 0.14 * x * x) * 0.9;
+        }
+        return curve;
+      }
+
+      // Tepe koruyucu (Soft Limiter) eğrisi
+      function makeLimiterCurve() {
+        const n = 2048;
+        const curve = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          const x = (i * 2) / n - 1;
+          curve[i] = Math.abs(x) < 0.85 ? x : Math.sign(x) * (0.85 + 0.14 * Math.tanh((Math.abs(x) - 0.85) * 4));
+        }
+        return curve;
+      }
+
+      const EXCITER_CURVE = makeExciterCurve();
+      const LIMITER_CURVE = makeLimiterCurve();
+
+      function getCompCfg(mode) {
+        switch (mode) {
+          case 'light':  return { th: -16, knee: 24, ratio: 2.0, atk: 0.015, rel: 0.22, makeup: 1.08 };
+          case 'medium': return { th: -20, knee: 18, ratio: 3.2, atk: 0.008, rel: 0.18, makeup: 1.18 };
+          case 'strong': return { th: -26, knee: 12, ratio: 5.5, atk: 0.004, rel: 0.14, makeup: 1.32 };
+          default:       return { th: 0,   knee: 0,  ratio: 1.0, atk: 0.01,  rel: 0.1,  makeup: 1.0 };
+        }
+      }
+
+      function buildStudioGraph(ctx, p) {
+        const input = ctx.createGain();
+        input.channelCount = 2;
+        input.channelCountMode = 'explicit';
+        input.channelInterpretation = 'speakers';
+
+        // 1. High-Pass (30-120 Hz)
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = p.hpFreq;
+        hp.Q.value = 0.707;
+
+        // 2. 50 Hz & 100 Hz Şebeke Uğultusu Çentikleri (pürüzsüz geçiş için yüksek-Q peaking)
+        const hum50 = ctx.createBiquadFilter();
+        hum50.type = 'peaking';
+        hum50.frequency.value = 50;
+        hum50.Q.value = 12;
+        hum50.gain.value = p.humNotch ? -24 : 0;
+
+        const hum100 = ctx.createBiquadFilter();
+        hum100.type = 'peaking';
+        hum100.frequency.value = 100;
+        hum100.Q.value = 12;
+        hum100.gain.value = p.humNotch ? -18 : 0;
+
+        // 3. De-Mud (260 Hz)
+        const mud = ctx.createBiquadFilter();
+        mud.type = 'peaking';
+        mud.frequency.value = 260;
+        mud.Q.value = 1.1;
+        mud.gain.value = p.mudGain;
+
+        // 4. Presence (3.2 kHz)
+        const pres = ctx.createBiquadFilter();
+        pres.type = 'peaking';
+        pres.frequency.value = 3200;
+        pres.Q.value = 1.0;
+        pres.gain.value = p.presGain;
+
+        // 5. De-Ess (7.2 kHz)
+        const deess = ctx.createBiquadFilter();
+        deess.type = 'peaking';
+        deess.frequency.value = 7200;
+        deess.Q.value = 2.2;
+        deess.gain.value = p.deessGain;
+
+        // 6. Air (11.5 kHz High-Shelf)
+        const air = ctx.createBiquadFilter();
+        air.type = 'highshelf';
+        air.frequency.value = 11500;
+        air.gain.value = p.airGain;
+
+        // 7. Paralel Harmonik Exciter (4.5 kHz HP -> WaveShaper -> 6 kHz HP -> Wet Gain)
+        const excHp1 = ctx.createBiquadFilter();
+        excHp1.type = 'highpass';
+        excHp1.frequency.value = 4500;
+        excHp1.Q.value = 0.707;
+
+        const excShaper = ctx.createWaveShaper();
+        excShaper.curve = EXCITER_CURVE;
+        excShaper.oversample = '2x';
+
+        const excHp2 = ctx.createBiquadFilter();
+        excHp2.type = 'highpass';
+        excHp2.frequency.value = 6000;
+        excHp2.Q.value = 0.707;
+
+        const excWet = ctx.createGain();
+        excWet.gain.value = (p.exciterPct / 100) * 0.42;
+
+        const sumNode = ctx.createGain();
+
+        // 8. Mid/Side Stereo Matrisi
+        const splitter = ctx.createChannelSplitter(2);
+        const merger = ctx.createChannelMerger(2);
+        const ll = ctx.createGain(), lr = ctx.createGain();
+        const rl = ctx.createGain(), rr = ctx.createGain();
+
+        // 9. Şeffaf Stüdyo Dengeleyici + Auto Make-Up + Tepe Limiter
+        const comp = ctx.createDynamicsCompressor();
+        const cfg = getCompCfg(p.compMode);
+        comp.threshold.value = cfg.th;
+        comp.knee.value = cfg.knee;
+        comp.ratio.value = cfg.ratio;
+        comp.attack.value = cfg.atk;
+        comp.release.value = cfg.rel;
+
+        const makeup = ctx.createGain();
+        makeup.gain.value = cfg.makeup;
+
+        const limiter = ctx.createWaveShaper();
+        limiter.curve = LIMITER_CURVE;
+        limiter.oversample = '2x';
+
+        // Bağlantılar
+        input.connect(hp);
+        hp.connect(hum50);
+        hum50.connect(hum100);
+        hum100.connect(mud);
+
+        // Ana yol
+        mud.connect(pres);
+        pres.connect(deess);
+        deess.connect(air);
+        air.connect(sumNode);
+
+        // Paralel Harmonik Exciter yolu
+        mud.connect(excHp1);
+        excHp1.connect(excShaper);
+        excShaper.connect(excHp2);
+        excHp2.connect(excWet);
+        excWet.connect(sumNode);
+
+        // Mid/Side -> Compressor -> Makeup -> Limiter
+        sumNode.connect(splitter);
+        splitter.connect(ll, 0); splitter.connect(rl, 0);
+        splitter.connect(lr, 1); splitter.connect(rr, 1);
+        ll.connect(merger, 0, 0); lr.connect(merger, 0, 0);
+        rl.connect(merger, 0, 1); rr.connect(merger, 0, 1);
+
+        merger.connect(comp);
+        comp.connect(makeup);
+        makeup.connect(limiter);
+
+        const g = {
+          input, output: limiter,
+          hp, hum50, hum100, mud, pres, deess, air, excWet,
+          ll, lr, rl, rr, comp, makeup
+        };
+        applyMidSide(g, p.msBalance, ctx.currentTime);
+        return g;
+      }
+
+      function applyMidSide(g, msVal, now) {
+        // msVal: -50 (geniş sahne) .. 0 (doğal) .. +100 (vokal/merkez odağı)
+        let midGain = 1.0, sideGain = 1.0;
+        if (msVal >= 0) {
+          const f = msVal / 100;
+          midGain = 1 + f * 0.14;
+          sideGain = 1 - f * 0.85;
+        } else {
+          const f = Math.abs(msVal) / 50;
+          midGain = 1 - f * 0.06;
+          sideGain = 1 + f * 0.48;
+        }
+        const same = 0.5 * (midGain + sideGain);
+        const cross = 0.5 * (midGain - sideGain);
+        g.ll.gain.setTargetAtTime(same, now, 0.02);
+        g.rr.gain.setTargetAtTime(same, now, 0.02);
+        g.lr.gain.setTargetAtTime(cross, now, 0.02);
+        g.rl.gain.setTargetAtTime(cross, now, 0.02);
+      }
+
+      function initLiveGraph() {
+        if (live) return;
+        const wetChain = buildStudioGraph(audioCtx, params);
+        const dryGain = audioCtx.createGain();
+        const wetGain = audioCtx.createGain();
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+        analyser.smoothingTimeConstant = 0.76;
+
+        dryGain.gain.value = isOriginalAB ? 1 : 0;
+        wetGain.gain.value = isOriginalAB ? 0 : 1;
+
+        wetChain.output.connect(wetGain);
+        dryGain.connect(analyser);
+        wetGain.connect(analyser);
+        analyser.connect(audioCtx.destination);
+
+        live = {
+          wetChain, dryGain, wetGain, analyser,
+          freqData: new Uint8Array(analyser.frequencyBinCount)
+        };
+      }
+
+      function updateLiveParams() {
+        if (!live || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const w = live.wetChain;
+        w.hp.frequency.setTargetAtTime(params.hpFreq, now, 0.02);
+        w.hum50.gain.setTargetAtTime(params.humNotch ? -24 : 0, now, 0.02);
+        w.hum100.gain.setTargetAtTime(params.humNotch ? -18 : 0, now, 0.02);
+        w.mud.gain.setTargetAtTime(params.mudGain, now, 0.02);
+        w.pres.gain.setTargetAtTime(params.presGain, now, 0.02);
+        w.deess.gain.setTargetAtTime(params.deessGain, now, 0.02);
+        w.air.gain.setTargetAtTime(params.airGain, now, 0.02);
+        w.excWet.gain.setTargetAtTime((params.exciterPct / 100) * 0.42, now, 0.02);
+        applyMidSide(w, params.msBalance, now);
+
+        const cfg = getCompCfg(params.compMode);
+        w.comp.threshold.setTargetAtTime(cfg.th, now, 0.02);
+        w.comp.knee.setTargetAtTime(cfg.knee, now, 0.02);
+        w.comp.ratio.setTargetAtTime(cfg.ratio, now, 0.02);
+        w.comp.attack.setTargetAtTime(cfg.atk, now, 0.02);
+        w.comp.release.setTargetAtTime(cfg.rel, now, 0.02);
+        w.makeup.gain.setTargetAtTime(cfg.makeup, now, 0.02);
+      }
+
+      /* =========================================
+         DOSYA YÜKLEME & DALGA FORMU
+         ========================================= */
+      async function handleFile(file) {
+        if (!file) return;
+        if (file.size === 0) {
+          showStatus(globalStatus, 'Seçilen dosya boş görünüyor. Lütfen başka bir dosya seçin.', 'error');
+          return;
+        }
+        stopPlayback(true);
+        hideStatus(denoiseStatus);
+        hideStatus(expStatus);
+        showStatus(globalStatus, 'Ses dosyası çözümleniyor, lütfen bekleyin...', 'info');
+
+        try {
+          await ensureAudioCtx();
+          const buf = await file.arrayBuffer();
+          originalBuffer = await audioCtx.decodeAudioData(buf);
+          denoisedBuffer = null;
+          baseFileName = file.name.replace(/\.[^/.]+$/, '') || 'ses_kaydi';
+          offsetSec = 0;
+
+          fileNameEl.textContent = file.name;
+          const chTxt = originalBuffer.numberOfChannels === 1 ? 'Mono' : `${originalBuffer.numberOfChannels} Kanal Stereo`;
+          fileMetaEl.innerHTML =
+            `<span class="pill">⏱ ${fmtTime(originalBuffer.duration)}</span>` +
+            `<span class="pill">🎚 ${(originalBuffer.sampleRate / 1000).toFixed(1)} kHz</span>` +
+            `<span class="pill">🔊 ${chTxt}</span>`;
+
+          fileInfo.classList.add('visible');
+          workspace.classList.add('visible');
+          totTimeEl.textContent = fmtTime(originalBuffer.duration);
+          curTimeEl.textContent = '00:00';
+          denoiseBadge.textContent = 'Uygulanmadı';
+          denoiseBadge.style.color = '#94a3b8';
+          undoDenoiseBtn.disabled = true;
+
+          initLiveGraph();
+          updateLiveParams();
+          computePeaks();
+          resizeCanvases();
+          drawWaveform(0);
+          clearSpec();
+
+          showStatus(globalStatus, 'Dosya hazır! "Cam Gibi (Müzik)" profili aktif. Oynatıp A/B farkını hemen duyabilirsiniz.', 'success');
+        } catch (err) {
+          console.error(err);
+          showStatus(globalStatus, 'Bu dosya çözümlenemedi. Desteklenen bir ses veya video dosyası (MP3, WAV, M4A, OGG, FLAC, MP4) seçin.', 'error');
+        }
+      }
+
+      function computePeaks() {
+        if (!originalBuffer) return;
+        const count = 260;
+        const c0 = originalBuffer.getChannelData(0);
+        const c1 = originalBuffer.numberOfChannels > 1 ? originalBuffer.getChannelData(1) : null;
+        const block = Math.max(1, Math.floor(c0.length / count));
+        wfPeaks = [];
+        for (let i = 0; i < count; i++) {
+          const st = i * block;
+          let max = 0;
+          const step = Math.max(1, Math.floor(block / 64));
+          for (let j = 0; j < block; j += step) {
+            const idx = st + j;
+            if (idx >= c0.length) break;
+            const v = c1 ? Math.max(Math.abs(c0[idx]), Math.abs(c1[idx])) : Math.abs(c0[idx]);
+            if (v > max) max = v;
+          }
+          wfPeaks.push(max);
+        }
+      }
+
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        const r1 = wfWrap.getBoundingClientRect();
+        if (r1.width > 0) {
+          wfCanvas.width = Math.floor(r1.width * dpr);
+          wfCanvas.height = Math.floor(r1.height * dpr);
+          wfCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        const r2 = specCanvas.parentElement.getBoundingClientRect();
+        if (r2.width > 0) {
+          specCanvas.width = Math.floor(r2.width * dpr);
+          specCanvas.height = Math.floor(r2.height * dpr);
+          specCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      function drawWaveform(ratio) {
+        const w = wfWrap.clientWidth, h = wfWrap.clientHeight;
+        if (!w || !h || !wfPeaks.length) return;
+        wfCtx.clearRect(0, 0, w, h);
+
+        wfCtx.strokeStyle = 'rgba(148,163,184,0.14)';
+        wfCtx.beginPath(); wfCtx.moveTo(0, h / 2); wfCtx.lineTo(w, h / 2); wfCtx.stroke();
+
+        const barW = w / wfPeaks.length;
+        const px = Math.max(0, Math.min(w, ratio * w));
+        for (let i = 0; i < wfPeaks.length; i++) {
+          const x = i * barW;
+          const bh = Math.max(0.04, wfPeaks[i]) * (h * 0.85);
+          wfCtx.fillStyle = x < px ? (isOriginalAB ? '#f59e0b' : '#22d3ee') : 'rgba(148,163,184,0.32)';
+          wfCtx.fillRect(x, (h - bh) / 2, Math.max(1.2, barW - 1), bh);
+        }
+        wfCtx.fillStyle = '#ffffff';
+        wfCtx.fillRect(Math.max(0, px - 1), 0, 2, h);
+      }
+
+      function clearSpec() {
+        specCtx.clearRect(0, 0, specCanvas.parentElement.clientWidth, specCanvas.parentElement.clientHeight);
+      }
+
+      function drawSpec() {
+        if (!live) return;
+        const w = specCanvas.parentElement.clientWidth;
+        const h = specCanvas.parentElement.clientHeight;
+        specCtx.clearRect(0, 0, w, h);
+        live.analyser.getByteFrequencyData(live.freqData);
+        const len = live.freqData.length;
+        const bw = w / len;
+        for (let i = 0; i < len; i++) {
+          const v = live.freqData[i] / 255;
+          const bh = Math.max(2, v * (h - 6));
+          specCtx.fillStyle = isOriginalAB
+            ? `rgba(245, 158, 11, ${0.35 + v * 0.65})`
+            : `rgba(34, 211, 238, ${0.35 + v * 0.65})`;
+          specCtx.fillRect(i * bw + 1, h - bh, Math.max(2, bw - 2), bh);
+        }
+      }
+
+      /* =========================================
+         CANLI OYNATMA & KESİNTİSİZ A/B
+         ========================================= */
+      function getCurrentTime() {
+        if (!originalBuffer) return 0;
+        if (!isPlaying) return offsetSec;
+        return Math.min(originalBuffer.duration, offsetSec + (audioCtx.currentTime - startCtxTime));
+      }
+
+      async function startPlayback(fromSec) {
+        if (!originalBuffer) return;
+        await ensureAudioCtx();
+        initLiveGraph();
+        cleanupSources();
+
+        offsetSec = Math.max(0, Math.min(originalBuffer.duration - 0.01, fromSec));
+        const wetBuf = denoisedBuffer || originalBuffer;
+
+        srcDry = audioCtx.createBufferSource();
+        srcDry.buffer = originalBuffer;
+        srcDry.connect(live.dryGain);
+
+        srcWet = audioCtx.createBufferSource();
+        srcWet.buffer = wetBuf;
+        srcWet.connect(live.wetChain.input);
+
+        srcDry.onended = () => {
+          if (isPlaying && getCurrentTime() >= originalBuffer.duration - 0.05) {
+            stopPlayback(true);
+          }
+        };
+
+        startCtxTime = audioCtx.currentTime;
+        srcDry.start(0, offsetSec);
+        srcWet.start(0, offsetSec);
+        isPlaying = true;
+        updatePlayUI();
+        startLoop();
+      }
+
+      function cleanupSources() {
+        [srcDry, srcWet].forEach(s => {
+          if (s) {
+            try { s.onended = null; s.stop(); } catch (_) {}
+            try { s.disconnect(); } catch (_) {}
+          }
+        });
+        srcDry = null; srcWet = null;
+      }
+
+      function stopPlayback(resetZero = false) {
+        if (isPlaying && originalBuffer) {
+          offsetSec = resetZero ? 0 : getCurrentTime();
+        } else if (resetZero) {
+          offsetSec = 0;
+        }
+        cleanupSources();
+        isPlaying = false;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        updatePlayUI();
+        if (originalBuffer) {
+          curTimeEl.textContent = fmtTime(offsetSec);
+          drawWaveform(offsetSec / originalBuffer.duration);
+        }
+        clearSpec();
+      }
+
+      function updatePlayUI() {
+        icoPlay.style.display = isPlaying ? 'none' : 'block';
+        icoPause.style.display = isPlaying ? 'block' : 'none';
+        playTxt.textContent = isPlaying ? 'Duraklat' : 'Oynat';
+      }
+
+      function startLoop() {
+        if (rafId) cancelAnimationFrame(rafId);
+        function tick() {
+          if (!isPlaying || !originalBuffer) return;
+          const t = getCurrentTime();
+          curTimeEl.textContent = fmtTime(t);
+          drawWaveform(t / originalBuffer.duration);
+          drawSpec();
+          rafId = requestAnimationFrame(tick);
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function toggleAB() {
+        isOriginalAB = !isOriginalAB;
+        if (live && audioCtx) {
+          const now = audioCtx.currentTime;
+          live.dryGain.gain.cancelScheduledValues(now);
+          live.wetGain.gain.cancelScheduledValues(now);
+          live.dryGain.gain.setValueAtTime(live.dryGain.gain.value, now);
+          live.wetGain.gain.setValueAtTime(live.wetGain.gain.value, now);
+          live.dryGain.gain.linearRampToValueAtTime(isOriginalAB ? 1 : 0, now + 0.03);
+          live.wetGain.gain.linearRampToValueAtTime(isOriginalAB ? 0 : 1, now + 0.03);
+        }
+        abBtn.classList.toggle('original', isOriginalAB);
+        abTxt.textContent = isOriginalAB ? 'A/B: ORİJİNAL SES' : 'A/B: CAM GİBİ (İŞLENMİŞ)';
+        modePill.textContent = isOriginalAB ? 'ORİJİNAL' : 'CAM GİBİ (İŞLENMİŞ)';
+        modePill.classList.toggle('original', isOriginalAB);
+        if (originalBuffer) drawWaveform(getCurrentTime() / originalBuffer.duration);
+      }
+
+      /* =========================================
+         ARAYÜZ SENKRONİZASYONU & PROFİLLER
+         ========================================= */
+      function syncUI() {
+        slHp.value = params.hpFreq; valHp.textContent = `${params.hpFreq} Hz`;
+        chkHum.checked = params.humNotch;
+        slMud.value = params.mudGain; valMud.textContent = `${params.mudGain.toFixed(1)} dB`;
+        slPres.value = params.presGain; valPres.textContent = `+${params.presGain.toFixed(1)} dB`;
+        slExc.value = params.exciterPct; valExc.textContent = `%${params.exciterPct}`;
+        slAir.value = params.airGain; valAir.textContent = `+${params.airGain.toFixed(1)} dB`;
+        slDeess.value = params.deessGain; valDeess.textContent = `${params.deessGain.toFixed(1)} dB`;
+        slMs.value = params.msBalance;
+        valMs.textContent = params.msBalance === 0
+          ? '%0 (Doğal)'
+          : (params.msBalance > 0 ? `+%${params.msBalance} (Vokal)` : `%${params.msBalance} (Geniş)`);
+        selComp.value = params.compMode;
+      }
+
+      function applyPreset(key) {
+        const p = PRESETS[key];
+        if (!p) return;
+        Object.assign(params, p);
+        syncUI();
+        updateLiveParams();
+        presetGrid.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === key));
+        if (key !== 'orijinal' && isOriginalAB) toggleAB();
+      }
+
+      function clearPresetActive() {
+        presetGrid.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      }
+
+      /* =========================================
+         OFFLINE İŞLEME & 16-BIT / 24-BIT WAV
+         ========================================= */
+      function truePeakNormalize(buffer, targetPeak = 0.944) { // -0.5 dB
+        const numCh = buffer.numberOfChannels;
+        const len = buffer.length;
+        let peak = 0;
+        for (let c = 0; c < numCh; c++) {
+          const d = buffer.getChannelData(c);
+          for (let i = 0; i < len; i++) {
+            const a = Math.abs(d[i]);
+            if (a > peak) peak = a;
+          }
+        }
+        if (peak < 1e-5) return;
+        const scale = targetPeak / peak;
+        for (let c = 0; c < numCh; c++) {
+          const d = buffer.getChannelData(c);
+          for (let i = 0; i < len; i++) {
+            d[i] = Math.max(-0.999, Math.min(0.999, d[i] * scale));
+          }
+        }
+      }
+
+      function encodeWav(buffer, bitDepth) {
+        const numCh = buffer.numberOfChannels;
+        const sr = buffer.sampleRate;
+        const samples = buffer.length;
+        const bytesPerSample = bitDepth / 8;
+        const blockAlign = numCh * bytesPerSample;
+        const dataSize = samples * blockAlign;
+        const ab = new ArrayBuffer(44 + dataSize);
+        const dv = new DataView(ab);
+
+        const wr = (off, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)); };
+        wr(0, 'RIFF');
+        dv.setUint32(4, 36 + dataSize, true);
+        wr(8, 'WAVE');
+        wr(12, 'fmt ');
+        dv.setUint32(16, 16, true);
+        dv.setUint16(20, 1, true); // PCM
+        dv.setUint16(22, numCh, true);
+        dv.setUint32(24, sr, true);
+        dv.setUint32(28, sr * blockAlign, true);
+        dv.setUint16(32, blockAlign, true);
+        dv.setUint16(34, bitDepth, true);
+        wr(36, 'data');
+        dv.setUint32(40, dataSize, true);
+
+        const chans = [];
+        for (let c = 0; c < numCh; c++) chans.push(buffer.getChannelData(c));
+
+        let off = 44;
+        if (bitDepth === 16) {
+          for (let i = 0; i < samples; i++) {
+            for (let c = 0; c < numCh; c++) {
+              const s = Math.max(-1, Math.min(1, chans[c][i]));
+              dv.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+              off += 2;
+            }
+          }
+        } else {
+          // 24-bit PCM little-endian
+          for (let i = 0; i < samples; i++) {
+            for (let c = 0; c < numCh; c++) {
+              const s = Math.max(-1, Math.min(1, chans[c][i]));
+              const v = Math.round(s < 0 ? s * 0x800000 : s * 0x7FFFFF);
+              dv.setUint8(off, v & 0xFF);
+              dv.setUint8(off + 1, (v >> 8) & 0xFF);
+              dv.setUint8(off + 2, (v >> 16) & 0xFF);
+              off += 3;
+            }
+          }
+        }
+        return new Blob([ab], { type: 'audio/wav' });
+      }
+
+      async function exportWav(bitDepth) {
+        if (!originalBuffer) return;
+        exp16Btn.disabled = true;
+        exp24Btn.disabled = true;
+        expProgWrap.classList.add('visible');
+        expProgFill.style.width = '18%';
+        showStatus(expStatus, `Stüdyo DSP zinciri ${bitDepth}-bit olarak işleniyor...`, 'info');
+        await new Promise(r => setTimeout(r, 30));
+
+        try {
+          const srcBuf = denoisedBuffer || originalBuffer;
+          const OffCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+          const offCtx = new OffCtx(2, srcBuf.length, srcBuf.sampleRate);
+
+          const src = offCtx.createBufferSource();
+          src.buffer = srcBuf;
+          const graph = buildStudioGraph(offCtx, params);
+          src.connect(graph.input);
+          graph.output.connect(offCtx.destination);
+          src.start(0);
+
+          expProgFill.style.width = '55%';
+          const rendered = await offCtx.startRendering();
+
+          expProgFill.style.width = '78%';
+          showStatus(expStatus, '-0.5 dB True Peak normalleştirme ve WAV kodlama yapılıyor...', 'info');
+          await new Promise(r => setTimeout(r, 25));
+
+          truePeakNormalize(rendered, 0.944);
+          const blob = encodeWav(rendered, bitDepth);
+
+          if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+          lastBlobUrl = URL.createObjectURL(blob);
+
+          const outName = `${baseFileName}_cam_gibi_${bitDepth}bit.wav`;
+          const a = document.createElement('a');
+          a.href = lastBlobUrl;
+          a.download = outName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+
+          expProgFill.style.width = '100%';
+          const mb = (blob.size / (1024 * 1024)).toFixed(2);
+          showStatus(expStatus, `İndirildi: "${outName}" (${mb} MB)`, 'success');
+        } catch (err) {
+          console.error(err);
+          showStatus(expStatus, 'Dışa aktarma hatası: ' + (err.message || err), 'error');
+        } finally {
+          exp16Btn.disabled = false;
+          exp24Btn.disabled = false;
+          setTimeout(() => {
+            expProgWrap.classList.remove('visible');
+            expProgFill.style.width = '0%';
+          }, 1500);
+        }
+      }
+
+      /* =========================================
+         OLAY DİNLEYİCİLERİ
+         ========================================= */
+      selectBtn.addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+      dropZone.addEventListener('click', () => fileInput.click());
+      dropZone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) { handleFile(e.target.files[0]); fileInput.value = ''; }
+      });
+
+      dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault(); dropZone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+      });
+
+      playBtn.addEventListener('click', () => {
+        if (!originalBuffer) return;
+        if (isPlaying) stopPlayback(false);
+        else startPlayback(offsetSec);
+      });
+
+      back5Btn.addEventListener('click', () => {
+        if (!originalBuffer) return;
+        const t = Math.max(0, getCurrentTime() - 5);
+        if (isPlaying) startPlayback(t);
+        else { offsetSec = t; curTimeEl.textContent = fmtTime(t); drawWaveform(t / originalBuffer.duration); }
+      });
+
+      fwd5Btn.addEventListener('click', () => {
+        if (!originalBuffer) return;
+        const t = Math.min(originalBuffer.duration - 0.05, getCurrentTime() + 5);
+        if (isPlaying) startPlayback(t);
+        else { offsetSec = t; curTimeEl.textContent = fmtTime(t); drawWaveform(t / originalBuffer.duration); }
+      });
+
+      abBtn.addEventListener('click', toggleAB);
+
+      function seekAt(clientX) {
+        if (!originalBuffer) return;
+        const r = wfWrap.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+        const t = ratio * originalBuffer.duration;
+        if (isPlaying) startPlayback(t);
+        else { offsetSec = t; curTimeEl.textContent = fmtTime(t); drawWaveform(ratio); }
+      }
+      wfWrap.addEventListener('click', (e) => seekAt(e.clientX));
+      wfWrap.addEventListener('touchstart', (e) => { if (e.touches[0]) seekAt(e.touches[0].clientX); }, { passive: true });
+
+      presetGrid.addEventListener('click', (e) => {
+        const b = e.target.closest('.preset-btn');
+        if (b) applyPreset(b.dataset.preset);
+      });
+
+      slDenoise.addEventListener('input', () => { valDenoise.textContent = `%${slDenoise.value}`; });
+      runDenoiseBtn.addEventListener('click', runSpectralDenoise);
+      undoDenoiseBtn.addEventListener('click', () => {
+        denoisedBuffer = null;
+        denoiseBadge.textContent = 'Uygulanmadı';
+        denoiseBadge.style.color = '#94a3b8';
+        undoDenoiseBtn.disabled = true;
+        showStatus(denoiseStatus, 'Spektral temizlik geri alındı.', 'info');
+        if (isPlaying) startPlayback(getCurrentTime());
+      });
+
+      toggleAdvBtn.addEventListener('click', () => {
+        const c = advGrid.classList.toggle('collapsed');
+        toggleAdvBtn.textContent = c ? 'Göster' : 'Gizle';
+      });
+
+      slHp.addEventListener('input', () => { params.hpFreq = +slHp.value; valHp.textContent = `${params.hpFreq} Hz`; clearPresetActive(); updateLiveParams(); });
+      chkHum.addEventListener('change', () => { params.humNotch = chkHum.checked; clearPresetActive(); updateLiveParams(); });
+      slMud.addEventListener('input', () => { params.mudGain = +slMud.value; valMud.textContent = `${params.mudGain.toFixed(1)} dB`; clearPresetActive(); updateLiveParams(); });
+      slPres.addEventListener('input', () => { params.presGain = +slPres.value; valPres.textContent = `+${params.presGain.toFixed(1)} dB`; clearPresetActive(); updateLiveParams(); });
+      slExc.addEventListener('input', () => { params.exciterPct = +slExc.value; valExc.textContent = `%${params.exciterPct}`; clearPresetActive(); updateLiveParams(); });
+      slAir.addEventListener('input', () => { params.airGain = +slAir.value; valAir.textContent = `+${params.airGain.toFixed(1)} dB`; clearPresetActive(); updateLiveParams(); });
+      slDeess.addEventListener('input', () => { params.deessGain = +slDeess.value; valDeess.textContent = `${params.deessGain.toFixed(1)} dB`; clearPresetActive(); updateLiveParams(); });
+      slMs.addEventListener('input', () => {
+        params.msBalance = +slMs.value;
+        valMs.textContent = params.msBalance === 0 ? '%0 (Doğal)' : (params.msBalance > 0 ? `+%${params.msBalance} (Vokal)` : `%${params.msBalance} (Geniş)`);
+        clearPresetActive(); updateLiveParams();
+      });
+      selComp.addEventListener('change', () => { params.compMode = selComp.value; clearPresetActive(); updateLiveParams(); });
+
+      exp16Btn.addEventListener('click', () => exportWav(16));
+      exp24Btn.addEventListener('click', () => exportWav(24));
+
+      window.addEventListener('resize', () => {
+        resizeCanvases();
+        if (originalBuffer) drawWaveform(getCurrentTime() / originalBuffer.duration);
+      });
+
+      syncUI();
+    })();
+  </script>
+</body>
+</html>
